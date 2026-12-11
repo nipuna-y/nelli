@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#070a09"/>
+  <meta name="referrer" content="strict-origin-when-cross-origin"/>
+  <title>Checkout Payment — Nelli Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="booking.css"/>
+  <style>
+    .payment-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .payment-panel,
+    .payment-summary-panel {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(155deg, var(--panel), var(--panel2));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 55px rgba(0, 0, 0, 0.32);
+      padding: 32px;
+    }
+    .gateway-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .secure-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: rgba(215, 255, 0, 0.12);
+      border: 1px solid rgba(215, 255, 0, 0.35);
+      color: var(--lime);
+    }
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .pay-method-btn {
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .pay-method-btn.active {
+      border-color: var(--lime);
+      background: rgba(215, 255, 0, 0.1);
+      color: var(--lime);
+      box-shadow: 0 0 20px var(--glow);
+    }
+    .pay-card-preview {
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(215, 255, 0, 0.28);
+      background: linear-gradient(135deg, rgba(215, 255, 0, 0.12), var(--panel));
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .pay-card-preview small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pay-card-preview strong {
+      font-size: 22px;
+      color: var(--lime);
+      letter-spacing: -0.6px;
+    }
+    .pay-event-mini {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 18px;
+    }
+    .pay-event-mini img {
+      width: 72px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(215, 255, 0, 0.25);
+    }
+    .pay-event-mini h3 {
+      margin: 0 0 3px;
+      font-size: 16px;
+    }
+    .pay-event-mini p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pay-attendee-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .pay-detail-item {
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .pay-detail-item small {
+      display: block;
+      font-size: 9.5px;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .pay-detail-item strong {
+      font-size: 12.5px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    @media (max-width: 960px) {
+      .payment-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .pay-methods, .pay-attendee-list { grid-template-columns: 1fr; }
+      .payment-panel, .payment-summary-panel { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#home" aria-label="Nelli home">
+        <img src="assets/nelli-logo.png" alt="Nelli"/>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#app">Nelli App</a>
+        <a class="active" href="index.html#events">Events</a>
+        <a href="index.html#merch">Merch</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn glass" id="backToBookingLink" href="book-ticket.html">← Edit Booking</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="booking-page">
+    <section class="container booking-shell">
+      <div class="booking-topbar">
+        <div class="booking-breadcrumb">
+          <a href="index.html#events">Nelli Events</a>
+          <span>/</span>
+          <a id="payCrumbBooking" href="book-ticket.html">Ticket Booking</a>
+          <span>/</span>
+          <strong>Checkout Payment</strong>
+        </div>
+      </div>
+
+      <div class="payment-grid">
+        <!-- LEFT: Secure Payment Form (Submits to Backend Payment Controller) -->
+        <div class="payment-panel mouse-glow">
+          <div class="gateway-badge-row">
+            <span class="secure-pill">● SECURE CHECKOUT</span>
+            <span style="font-size:12px;color:var(--muted);">256-bit SSL Encrypted Checkout</span>
+          </div>
+
+          <div class="form-header">
+            <h2>Complete your <strong>payment.</strong></h2>
+            <p>Select your preferred payment method below to proceed with your Nelli Events booking.</p>
+          </div>
+
+          <div class="pay-card-preview">
+            <div>
+              <small>TOTAL PAYABLE</small>
+              <strong id="payBannerTotal">LKR 1,800</strong>
+            </div>
+            <div style="text-align:right;">
+              <small>TICKET PACKAGE</small>
+              <span class="ticket-ref-code" id="payBannerTier">GENERAL PASS × 1</span>
+            </div>
+          </div>
+
+          <div class="backend-alert" id="payAlert" role="alert" hidden></div>
+
+          <label class="section-label">Payment Method</label>
+          <div class="pay-methods" id="payMethods">
+            <button type="button" class="pay-method-btn active" data-method="card">Credit / Debit Card</button>
+            <button type="button" class="pay-method-btn" data-method="lankaqr">LankaQR / Frimi</button>
+            <button type="button" class="pay-method-btn" data-method="mobile">Dialog / Mobitel Pay</button>
+          </div>
+
+          <!-- Backend Team Integration Point: action="process-payment.php" method="POST" -->
+          <form id="checkoutPaymentForm" action="process-payment.php" method="POST" novalidate>
+            <input type="hidden" name="csrf_token" id="payCsrfToken" value=""/>
+            <input type="hidden" name="payment_method" id="inputPaymentMethod" value="card"/>
+            <input type="hidden" name="event_slug" id="payEventSlug" value=""/>
+            <input type="hidden" name="ticket_tier" id="payTicketTier" value=""/>
+            <input type="hidden" name="quantity" id="payQuantity" value="1"/>
+            <input type="hidden" name="full_name" id="payHiddenName" value=""/>
+            <input type="hidden" name="email" id="payHiddenEmail" value=""/>
+            <input type="hidden" name="phone" id="payHiddenPhone" value=""/>
+            <input type="hidden" name="id_number" id="payHiddenNic" value=""/>
+
+            <div id="cardFieldsBox" class="input-grid" style="margin-bottom:20px;">
+              <div class="field-group full">
+                <label for="cardHolder">Cardholder Name <span>*</span></label>
+                <input type="text" id="cardHolder" name="card_holder" placeholder="e.g. KASUN PERERA" autocomplete="cc-name" required/>
+                <small class="field-error" id="errCardHolder"></small>
+              </div>
+              <div class="field-group full">
+                <label for="cardNumber">Card Number <span>*</span></label>
+                <input type="text" id="cardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number" required/>
+                <small class="field-error" id="errCardNumber"></small>
+              </div>
+              <div class="field-group">
+                <label for="cardExpiry">Expiry Date <span>*</span></label>
+                <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp" required/>
+                <small class="field-error" id="errCardExpiry"></small>
+              </div>
+              <div class="field-group">
+                <label for="cardCvv">CVV / CVC <span>*</span></label>
+                <input type="password" id="cardCvv" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="off" required/>
+                <small class="field-error" id="errCardCvv"></small>
+              </div>
+            </div>
+
+            <div id="altWalletBox" class="booking-sub-box" hidden>
+              <strong style="display:block;font-size:14px;margin-bottom:4px;">Instant Wallet / Mobile Checkout</strong>
+              <small style="color:var(--muted);font-size:12.5px;">
+                Click <strong>Pay Now</strong> below to proceed to your selected wallet or mobile carrier payment gateway.
+              </small>
+            </div>
+
+            <button type="submit" class="btn neon large submit-btn" id="payNowBtn">
+              Pay Now <span>↗</span>
+            </button>
+            <p class="privacy-note">
+              Your transaction is encrypted and verified server-side before issuing your official Nelli Events e-ticket.
+            </p>
+          </form>
+        </div>
+
+        <!-- RIGHT: Order & Attendee Summary -->
+        <div class="payment-right-col">
+          <aside class="payment-summary-panel mouse-glow" id="prePaymentSummaryCard">
+            <span class="eyebrow" style="color:var(--lime);font-size:11px;font-weight:800;letter-spacing:1.3px;">ORDER SUMMARY</span>
+            <h2 style="margin:6px 0 16px;font-size:24px;letter-spacing:-0.8px;">Booking Details</h2>
+
+            <div class="pay-event-mini">
+              <img id="payEventPoster" src="assets/event-1(Sarasavi Sirasa).png" alt="Event poster"/>
+              <div>
+                <h3 id="payEventTitle">Sarasavi Sirasa</h3>
+                <p id="payEventMeta">Dec 27, 2026 · 6:30 PM · Sugathadasa Indoor Stadium</p>
+              </div>
+            </div>
+
+            <div class="pay-attendee-list">
+              <div class="pay-detail-item">
+                <small>ATTENDEE NAME</small>
+                <strong id="payAttendeeName">—</strong>
+              </div>
+              <div class="pay-detail-item">
+                <small>NIC NUMBER</small>
+                <strong id="payAttendeeId">—</strong>
+              </div>
+              <div class="pay-detail-item">
+                <small>EMAIL ADDRESS</small>
+                <strong id="payAttendeeEmail">—</strong>
+              </div>
+              <div class="pay-detail-item">
+                <small>MOBILE NUMBER</small>
+                <strong id="payAttendeePhone">—</strong>
+              </div>
+            </div>
+
+            <div class="order-summary" style="margin-bottom:0;">
+              <div class="summary-line">
+                <span id="paySummaryTier">General Pass × 1</span>
+                <span id="paySummarySubtotal">LKR 2,000</span>
+              </div>
+              <div class="summary-line discount">
+                <span>Early-Bird Discount (10%)</span>
+                <span id="paySummaryDiscount">− LKR 200</span>
+              </div>
+              <div class="summary-total">
+                <span>Total Payable</span>
+                <strong id="paySummaryTotal">LKR 1,800</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-bottom" style="padding:24px 0;">
+      <span>© 2026 Nelli. All Rights Reserved.</span>
+      <span>Nelli Events Checkout</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const formatLKR = (n) => 'LKR ' + Number(n || 0).toLocaleString('en-US');
+      const params = new URLSearchParams(window.location.search);
+
+      // Whitelisted local event posters to prevent arbitrary image injection
+      const ALLOWED_POSTERS = new Set([
+        'assets/event-1(Sarasavi Sirasa).png',
+        'assets/event-2(Pepsi Street Kala 2.0).png',
+        'assets/event-3(Bankers Night).png',
+        'assets/event-4(Y-Relax Party).png',
+        'assets/event-5-days-of-90s.png'
+      ]);
+
+      let data = null;
+      try {
+        const raw = sessionStorage.getItem('nelli_checkout_draft');
+        if (raw) data = JSON.parse(raw);
+      } catch (_) {}
+
+      if (!data || typeof data !== 'object') {
+        const fallbackSlug = params.get('event') || 'sarasavi-sirasa';
+        window.location.replace(`book-ticket.html?event=${encodeURIComponent(fallbackSlug)}`);
+        return;
+      }
+
+      const safeSlug = String(data.eventSlug || 'sarasavi-sirasa').replace(/[^a-z0-9-]/gi, '');
+      const backHref = `book-ticket.html?event=${encodeURIComponent(safeSlug)}`;
+      document.getElementById('backToBookingLink').href = backHref;
+      document.getElementById('payCrumbBooking').href = backHref;
+
+      const posterSrc = ALLOWED_POSTERS.has(data.eventPoster)
+        ? data.eventPoster
+        : 'assets/event-1(Sarasavi Sirasa).png';
+
+      document.getElementById('payBannerTotal').textContent = formatLKR(data.total);
+      document.getElementById('payBannerTier').textContent = `${String(data.tierLabel || 'PASS').toUpperCase()} × ${Number(data.quantity) || 1}`;
+      document.getElementById('payEventPoster').src = posterSrc;
+      document.getElementById('payEventTitle').textContent = String(data.eventTitle || '');
+      document.getElementById('payEventMeta').textContent = `${String(data.eventDate || '')} · ${String(data.eventVenue || '')}`;
+      document.getElementById('payAttendeeName').textContent = String(data.fullName || '');
+      document.getElementById('payAttendeeId').textContent = String(data.idNumber || '');
+      document.getElementById('payAttendeeEmail').textContent = String(data.email || '');
+      document.getElementById('payAttendeePhone').textContent = String(data.phone || '');
+      document.getElementById('cardHolder').value = String(data.fullName || '').toUpperCase();
+
+      document.getElementById('paySummaryTier').textContent = `${String(data.tierLabel || '')} × ${Number(data.quantity) || 1}`;
+      document.getElementById('paySummarySubtotal').textContent = formatLKR(data.subtotal);
+      document.getElementById('paySummaryDiscount').textContent = `− ${formatLKR(data.discount)}`;
+      document.getElementById('paySummaryTotal').textContent = formatLKR(data.total);
+
+      // Sync hidden POST fields for backend PHP payment controller
+      document.getElementById('payEventSlug').value = safeSlug;
+      document.getElementById('payTicketTier').value = String(data.tierName || '');
+      document.getElementById('payQuantity').value = String(Number(data.quantity) || 1);
+      document.getElementById('payHiddenName').value = String(data.fullName || '');
+      document.getElementById('payHiddenEmail').value = String(data.email || '');
+      document.getElementById('payHiddenPhone').value = String(data.phone || '');
+      document.getElementById('payHiddenNic').value = String(data.idNumber || '');
+
+      // Format card number & expiry cleanly on input
+      const cardNumberEl = document.getElementById('cardNumber');
+      const cardExpiryEl = document.getElementById('cardExpiry');
+      const cardCvvEl = document.getElementById('cardCvv');
+      const cardHolderEl = document.getElementById('cardHolder');
+
+      cardNumberEl.addEventListener('input', () => {
+        const digits = cardNumberEl.value.replace(/\D/g, '').slice(0, 16);
+        cardNumberEl.value = digits.replace(/(.{4})/g, '$1 ').trim();
+      });
+
+      cardExpiryEl.addEventListener('input', () => {
+        const digits = cardExpiryEl.value.replace(/\D/g, '').slice(0, 4);
+        cardExpiryEl.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      });
+
+      cardCvvEl.addEventListener('input', () => {
+        cardCvvEl.value = cardCvvEl.value.replace(/\D/g, '').slice(0, 4);
+      });
+
+      // Payment method switcher
+      let activeMethod = 'card';
+      const cardFieldsBox = document.getElementById('cardFieldsBox');
+      const altWalletBox = document.getElementById('altWalletBox');
+      const inputPaymentMethod = document.getElementById('inputPaymentMethod');
+
+      document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pay-method-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeMethod = btn.dataset.method;
+          inputPaymentMethod.value = activeMethod;
+          const isCard = activeMethod === 'card';
+          cardFieldsBox.hidden = !isCard;
+          altWalletBox.hidden = isCard;
+        });
+      });
+
+      function setPayError(el, errId, msg) {
+        const errEl = document.getElementById(errId);
+        if (msg) {
+          el.classList.add('is-invalid');
+          if (errEl) errEl.textContent = msg;
+          return false;
+        }
+        el.classList.remove('is-invalid');
+        if (errEl) errEl.textContent = '';
+        return true;
+      }
+
+      // Luhn check for card number validation
+      function isValidLuhn(digits) {
+        if (!/^\d{13,19}$/.test(digits)) return false;
+        let sum = 0;
+        let alt = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+          let n = parseInt(digits[i], 10);
+          if (alt) {
+            n *= 2;
+            if (n > 9) n -= 9;
+          }
+          sum += n;
+          alt = !alt;
+        }
+        return sum % 10 === 0;
+      }
+
+      // Validate checkout inputs and hand off to backend PHP payment processor on "Pay Now"
+      document.getElementById('checkoutPaymentForm').addEventListener('submit', (e) => {
+        const payAlert = document.getElementById('payAlert');
+        payAlert.hidden = true;
+
+        if (activeMethod === 'card') {
+          const holderVal = cardHolderEl.value.trim();
+          const digits = cardNumberEl.value.replace(/\D/g, '');
+          const expVal = cardExpiryEl.value.trim();
+          const cvvVal = cardCvvEl.value.trim();
+
+          const okHolder = setPayError(
+            cardHolderEl,
+            'errCardHolder',
+            holderVal.length >= 3 ? '' : 'Enter the cardholder name.'
+          );
+          const okNum = setPayError(
+            cardNumberEl,
+            'errCardNumber',
+            isValidLuhn(digits) ? '' : 'Enter a valid card number.'
+          );
+
+          let validExp = false;
+          const expMatch = expVal.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+          if (expMatch) {
+            const expMonth = parseInt(expMatch[1], 10);
+            const expYear = 2000 + parseInt(expMatch[2], 10);
+            const now = new Date();
+            validExp = expYear > now.getFullYear() || (expYear === now.getFullYear() && expMonth >= now.getMonth() + 1);
+          }
+          const okExp = setPayError(
+            cardExpiryEl,
+            'errCardExpiry',
+            validExp ? '' : 'Enter a valid future expiry date (MM/YY).'
+          );
+
+          const okCvv = setPayError(
+            cardCvvEl,
+            'errCardCvv',
+            /^\d{3,4}$/.test(cvvVal) ? '' : 'Enter a valid 3 or 4 digit CVV.'
+          );
+
+          if (!okHolder || !okNum || !okExp || !okCvv) {
+            e.preventDefault();
+            payAlert.textContent = 'Please complete all required card details accurately before proceeding.';
+            payAlert.hidden = false;
+            return;
+          }
+        }
+
+        // Clear PII draft from sessionStorage before handing off to backend payment processor
+        try {
+          sessionStorage.removeItem('nelli_checkout_draft');
+        } catch (_) {}
+
+        // Lock button to prevent duplicate submissions while handing off to backend
+        const payBtn = document.getElementById('payNowBtn');
+        payBtn.disabled = true;
+        payBtn.textContent = 'Processing Payment...';
+      });
+    });
+  </script>
+</body>
+</html>

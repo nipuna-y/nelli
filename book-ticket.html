@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0b100d"/>
+  <meta name="referrer" content="strict-origin-when-cross-origin"/>
+  <title>Book Event Tickets — Nelli Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="stylesheet" href="booking.css"/>
+</head>
+<body>
+  <!-- Same sticky header as main Nelli website -->
+  <header class="header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#home" aria-label="Nelli home">
+        <img src="assets/nelli-logo.png" alt="Nelli"/>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#app">Nelli App</a>
+        <a class="active" href="index.html#events">Events</a>
+        <a href="index.html#merch">Merch</a>
+      </nav>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-expanded="false" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="header-actions">
+        <a class="btn glass" href="index.html#events">← Back to Events</a>
+        <a class="btn neon" href="index.html#app">Get the App <span>↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="booking-page">
+    <section class="container booking-shell">
+      <!-- Breadcrumb Pill Bar -->
+      <div class="booking-topbar">
+        <div class="booking-breadcrumb">
+          <a href="index.html#events">Nelli Events</a>
+          <span>/</span>
+          <strong id="crumbEventName">Sarasavi Sirasa</strong>
+        </div>
+      </div>
+
+      <!-- Two-Column Booking Grid (Direct layout without outer wrapper box) -->
+      <div class="booking-grid">
+
+          <!-- LEFT COLUMN: Relevant Event Details & Poster Preview -->
+          <aside class="booking-event-panel mouse-glow">
+            <div class="booking-poster-wrap" id="bookingPosterCarousel" aria-label="Switch event poster carousel">
+              <span class="booking-badge" id="bookingCategoryBadge">LIVE ENTERTAINMENT</span>
+              <div class="booking-slides" id="bookingSlides">
+                <div class="booking-slide active" data-slug="sarasavi-sirasa">
+                  <img src="assets/event-1(Sarasavi Sirasa).png" alt="Sarasavi Sirasa event poster" draggable="false"/>
+                </div>
+                <div class="booking-slide" data-slug="pepsi-street-kala">
+                  <img src="assets/event-2(Pepsi Street Kala 2.0).png" alt="Pepsi Street Kala 2.0 event poster" draggable="false"/>
+                </div>
+                <div class="booking-slide" data-slug="bankers-night">
+                  <img src="assets/event-3(Bankers Night).png" alt="Banker's Night event poster" draggable="false"/>
+                </div>
+                <div class="booking-slide" data-slug="y-relax-party">
+                  <img src="assets/event-4(Y-Relax Party).png" alt="Y Relax Party event poster" draggable="false"/>
+                </div>
+                <div class="booking-slide" data-slug="days-of-90s">
+                  <img src="assets/event-5-days-of-90s.png" alt="Days of 90's event poster" draggable="false"/>
+                </div>
+              </div>
+              <button class="event-arrow booking-prev" id="bookingEventPrev" type="button" aria-label="Previous event">‹</button>
+              <button class="event-arrow booking-next" id="bookingEventNext" type="button" aria-label="Next event">›</button>
+              <div class="booking-carousel-footer">
+                <div class="event-dots" id="bookingEventDots" aria-label="Event pagination"></div>
+                <span>↔ Switch event</span>
+              </div>
+            </div>
+
+            <div class="booking-event-info">
+              <span class="eyebrow">NOW BOOKING</span>
+              <h1 id="bookingEventTitle">Sarasavi Sirasa</h1>
+              <p class="booking-event-desc" id="bookingEventDesc">
+                An electrifying night of live music, university talent, and unforgettable stage performances presented by Sirasa.
+              </p>
+
+              <div class="booking-meta-grid">
+                <div class="meta-box">
+                  <small>DATE &amp; TIME</small>
+                  <strong id="bookingEventDate">Dec 27, 2026 · 6:30 PM</strong>
+                </div>
+                <div class="meta-box">
+                  <small>VENUE</small>
+                  <strong id="bookingEventVenue">Sugathadasa Indoor Stadium, Colombo</strong>
+                </div>
+                <div class="meta-box">
+                  <small>ORGANIZER</small>
+                  <strong id="bookingEventOrganizer">Sirasa / Capital Maharaja Group</strong>
+                </div>
+                <div class="meta-box">
+                  <small>AVAILABILITY</small>
+                  <strong class="status-live" id="bookingSeatsLeft">142 Tickets Left</strong>
+                </div>
+              </div>
+
+              <div class="earlybird-banner" id="earlyBirdBanner">
+                <span class="discount-pill">10% OFF</span>
+                <div>
+                  <strong>Early-Bird Offer Active</strong>
+                  <small>Automatically applied at checkout for online bookings.</small>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- RIGHT COLUMN: PHP/MySQL-Ready Ticket Booking Form & Instant Pass State -->
+          <div class="booking-form-panel mouse-glow">
+
+            <!-- STATE 1: BOOKING FORM (Posts directly to your PHP backend e.g. process-booking.php) -->
+            <div id="bookingFormContainer">
+              <div class="form-header">
+                <span class="eyebrow">NO ACCOUNT REQUIRED</span>
+                <h2>Reserve your <strong>tickets.</strong></h2>
+                <p>Enter your details below to receive your instant digital event pass.</p>
+              </div>
+
+              <!-- Backend Flash Message Hook (PHP can populate or toggle .is-visible) -->
+              <div class="backend-alert" id="backendAlert" role="alert" hidden></div>
+
+              <form id="ticketBookingForm" action="process-booking.php" method="POST" novalidate>
+                <!-- Hidden fields mapped directly to MySQL events table -->
+                <input type="hidden" name="csrf_token" id="csrfTokenInput" value=""/>
+                <input type="hidden" name="event_id" id="inputEventId" value="1"/>
+                <input type="hidden" name="event_slug" id="inputEventSlug" value="sarasavi-sirasa"/>
+                <input type="hidden" name="unit_price" id="inputUnitPrice" value="0"/>
+                <input type="hidden" name="discount_amount" id="inputDiscountAmount" value="0"/>
+                <input type="hidden" name="total_amount" id="inputTotalAmount" value="0"/>
+
+                <!-- BOX 1: Step 1 — Select Ticket Tier (4 Color-Coded Packages) -->
+                <div class="booking-sub-box">
+                  <div class="sub-box-header">
+                    <span class="sub-box-badge">STEP 1</span>
+                    <label class="section-label">Select Ticket Package</label>
+                  </div>
+                  <div class="tier-grid" id="tierGrid"></div>
+                </div>
+
+                <!-- BOX 2: Step 2 — Number of Tickets -->
+                <div class="booking-sub-box">
+                  <div class="sub-box-header">
+                    <span class="sub-box-badge">STEP 2</span>
+                    <label class="section-label" for="ticketQty">Number of Tickets</label>
+                  </div>
+                  <div class="qty-row">
+                    <div>
+                      <strong class="qty-title">Ticket Quantity</strong>
+                      <small class="field-hint" id="qtyFieldHint">Select a ticket package first (Max 5 tickets)</small>
+                    </div>
+                    <div class="qty-stepper is-disabled" id="qtyStepper">
+                      <button type="button" class="qty-btn" id="qtyMinus" aria-label="Decrease tickets" disabled>−</button>
+                      <input type="number" id="ticketQty" name="quantity" value="0" min="0" max="5" readonly/>
+                      <button type="button" class="qty-btn" id="qtyPlus" aria-label="Increase tickets" disabled>+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BOX 3: Step 3 — Attendee Details -->
+                <div class="booking-sub-box attendee-details-box">
+                  <div class="sub-box-header">
+                    <span class="sub-box-badge">STEP 3</span>
+                    <label class="section-label">Attendee Details</label>
+                  </div>
+                  <div class="input-grid">
+                    <div class="field-group full">
+                      <label for="fullName">Full Name <span>*</span></label>
+                      <input type="text" id="fullName" name="full_name" placeholder="e.g. Kasun Perera" autocomplete="name" required/>
+                      <small class="field-error" id="errFullName"></small>
+                    </div>
+                    <div class="field-group">
+                      <label for="emailAddress">Email Address <span>*</span></label>
+                      <input type="email" id="emailAddress" name="email" placeholder="kasun@example.com" autocomplete="email" required/>
+                      <small class="field-error" id="errEmailAddress"></small>
+                    </div>
+                    <div class="field-group">
+                      <label for="phoneNumber">Mobile Number <span>*</span></label>
+                      <input type="tel" id="phoneNumber" name="phone" placeholder="077 123 4567" autocomplete="tel" required/>
+                      <small class="field-error" id="errPhoneNumber"></small>
+                    </div>
+                    <div class="field-group full">
+                      <label for="nicOrId">NIC Number <span>*</span></label>
+                      <input type="text" id="nicOrId" name="id_number" maxlength="12" placeholder="e.g. 981234567V or 199812345678" required/>
+                      <small class="field-error" id="errNicOrId"></small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BOX 3: Live Order Summary & Submit -->
+                <div class="booking-sub-box checkout-summary-box">
+                  <div class="order-summary">
+                    <div class="summary-line">
+                      <span id="summaryTierLabel">No package selected × 0</span>
+                      <span id="summarySubtotal">LKR 0</span>
+                    </div>
+                    <div class="summary-line discount" id="summaryDiscountRow">
+                      <span>Early-Bird Discount (10%)</span>
+                      <span id="summaryDiscount">− LKR 0</span>
+                    </div>
+                    <div class="summary-total">
+                      <span>Total Payable</span>
+                      <strong id="summaryTotal">LKR 0</strong>
+                    </div>
+                  </div>
+
+                  <div class="form-submit-row">
+                    <button type="submit" class="btn neon large submit-btn" id="confirmBookingBtn">
+                      Confirm &amp; Proceed to Payment <span>↗</span>
+                    </button>
+                    <p class="privacy-note">
+                      By booking, your ticket pass will be linked to your email &amp; ID for fast QR check-in at the venue.
+                    </p>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+          </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Same footer as main Nelli website -->
+  <footer>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <img src="assets/nelli-logo.png" alt="Nelli"/>
+        <p>Live radio. Music. Shows.<br/>Podcasts for every moment.</p>
+        <div class="social">f&nbsp;&nbsp;◎&nbsp;&nbsp;▶&nbsp;&nbsp;𝕏&nbsp;&nbsp;♪</div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="index.html#app">Nelli App</a>
+        <a href="index.html#events">Events</a>
+        <a href="index.html#merch">Merch</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="#">Help Centre</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div>
+        <h4>Stay in the loop</h4>
+        <p>Get new show alerts and Nelli App updates.</p>
+        <div class="email">
+          <input placeholder="Your email address"/>
+          <button id="subscribeBtn" type="button">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Nelli. All Rights Reserved.</span>
+      <span>Built for listeners.</span>
+    </div>
+  </footer>
+
+  <script src="booking.js"></script>
+</body>
+</html>
